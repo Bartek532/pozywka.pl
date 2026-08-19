@@ -1,3 +1,5 @@
+import { sanitizeAcfValue, sanitizeHtmlContent } from "./sanitize";
+
 import type { Post, Tag, Category, Page, WordpressPost, PostTile, WordpressPage } from "types";
 
 export const toPost = <T extends WordpressPost>({
@@ -10,12 +12,12 @@ export const toPost = <T extends WordpressPost>({
   date,
 }: T): Omit<Post, "categories" | "tags"> => ({
   id,
-  title: title.rendered,
+  title: sanitizeHtmlContent(title.rendered),
   date,
   slug,
-  excerpt: excerpt.rendered,
-  content: content.rendered,
-  acf,
+  excerpt: sanitizeHtmlContent(excerpt.rendered),
+  content: sanitizeHtmlContent(content.rendered),
+  acf: sanitizeAcfValue(acf) as Post["acf"],
 });
 
 export const toPostTile = <T extends WordpressPost>({
@@ -27,11 +29,11 @@ export const toPostTile = <T extends WordpressPost>({
   date,
 }: T): Omit<PostTile, "categories" | "tags"> => ({
   id,
-  title: title.rendered,
+  title: sanitizeHtmlContent(title.rendered),
   date,
   slug,
-  excerpt: excerpt.rendered,
-  acf,
+  excerpt: sanitizeHtmlContent(excerpt.rendered),
+  acf: sanitizeAcfValue(acf) as PostTile["acf"],
 });
 
 export const toTag = <T extends Tag>({ id, slug, name }: T): Tag => ({
@@ -56,8 +58,8 @@ export const toPage = <T extends WordpressPage>({
 }: T): Page => ({
   id,
   slug,
-  title: title.rendered,
-  content: content.rendered,
-  acf,
-  excerpt: excerpt.rendered,
+  title: sanitizeHtmlContent(title.rendered),
+  content: sanitizeHtmlContent(content.rendered),
+  acf: sanitizeAcfValue(acf) as Page["acf"],
+  excerpt: sanitizeHtmlContent(excerpt.rendered),
 });

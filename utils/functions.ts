@@ -1,5 +1,7 @@
 import { SyntheticEvent } from "react";
 
+export const isString = (value: unknown): value is string => typeof value === "string";
+
 export const onPromise =
   <T>(promise: (event: SyntheticEvent) => Promise<T>) =>
   (event: SyntheticEvent) => {
@@ -8,19 +10,29 @@ export const onPromise =
     });
   };
 
-export const buildQuery = (data: { key: string; value?: number | string }[]) => {
-  const query = data
-    .map(({ key, value }) => {
-      if (value) {
-        return key + "=" + value;
-      }
+export const buildQuery = (data: { key: string; value?: number | string | boolean }[]) => {
+  const params = new URLSearchParams();
 
-      return null;
-    })
-    .filter(Boolean)
-    .join("&");
+  for (const { key, value } of data) {
+    if (value === undefined || value === "" || value === false) {
+      continue;
+    }
 
-  return query;
+    params.set(key, String(value));
+  }
+
+  return params.toString();
+};
+
+export const isSafeWpSlug = (slug: string) => /^[a-z0-9-]+$/i.test(slug);
+
+export const getSearchParam = (
+  searchParams: Record<string, string | string[] | undefined>,
+  key: string,
+) => {
+  const value = searchParams[key];
+
+  return Array.isArray(value) ? value[0] : value;
 };
 
 export const escapeHtml = (text: string) => text.replace(/(<([^>]+)>)/gi, "").trim();

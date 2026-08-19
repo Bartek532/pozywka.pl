@@ -1,13 +1,13 @@
 import clsx from "clsx";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
-import { isString } from "lodash";
 import React from "react";
 
 import { FeaturedPost } from "components/blog/posts/featured/FeaturedPost";
 import { Explore } from "components/shared/explore/Explore";
 import { addViews } from "lib/views";
 import { HOST } from "utils/consts";
+import { isString } from "utils/functions";
 
 import { LikesCounter } from "../likes/LikesCounter";
 

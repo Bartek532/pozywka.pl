@@ -1,9 +1,9 @@
 import { fetchCategories } from "lib/wordpress";
 
 export interface CategoryParams {
-  params: {
+  params: Promise<{
     category: string;
-  };
+  }>;
 }
 
 export async function generateStaticParams() {

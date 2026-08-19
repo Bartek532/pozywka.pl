@@ -1,5 +1,3 @@
-import { isString } from "lodash";
-
 import { FeaturedPost } from "components/blog/posts/featured/FeaturedPost";
 import { PostsSlider } from "components/blog/posts/slider/PostsSlider";
 import { PostTile } from "components/blog/posts/tile/PostTile";
@@ -9,6 +7,7 @@ import { Newsletter } from "components/shared/newsletter/Newsletter";
 import { getTopViews } from "lib/views";
 import { fetchPage, fetchPostTile, fetchPosts } from "lib/wordpress";
 import { PostTile as PostTileType } from "types";
+import { isString } from "utils/functions";
 
 import styles from "./Home.module.scss";
 import { Instagram } from "./instagram/Instagram";

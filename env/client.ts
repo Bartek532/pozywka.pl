@@ -5,7 +5,12 @@ import type { ZodFormattedError, z } from "zod";
 export const formatErrors = <T>(errors: ZodFormattedError<T>) =>
   Object.entries(errors)
     .map(([name, value]) => {
-      if ("_errors" in value && Array.isArray(value._errors)) {
+      if (
+        value &&
+        typeof value === "object" &&
+        "_errors" in value &&
+        Array.isArray(value._errors)
+      ) {
         // eslint-disable-next-line
         return `${name}: ${value._errors.join(", ")}\n`;
       }

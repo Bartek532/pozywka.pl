@@ -9,8 +9,9 @@ import { fetchCategories, fetchPosts } from "lib/wordpress";
 import { CategoryParams } from "./layout";
 
 export async function generateMetadata({ params }: CategoryParams) {
+  const { category: categorySlug } = await params;
   const categories = await fetchCategories();
-  const category = categories.find(({ slug }) => slug === params.category);
+  const category = categories.find(({ slug }) => slug === categorySlug);
 
   if (!category) return DEFAULT_METADATA;
 
@@ -20,13 +21,14 @@ export async function generateMetadata({ params }: CategoryParams) {
 }
 
 const BlogPage = async ({ params }: CategoryParams) => {
+  const { category: categorySlug } = await params;
   const categories = await fetchCategories();
-  const category = categories.find(({ slug }) => slug === params.category);
+  const category = categories.find(({ slug }) => slug === categorySlug);
 
   if (!category) return notFound();
 
   const [{ posts }, { posts: newestPosts, tags }] = await Promise.all([
-    fetchPosts({ categories: [params.category], perPage: 11 }),
+    fetchPosts({ categories: [categorySlug], perPage: 11 }),
     fetchPosts({ perPage: 10 }),
   ]);
 

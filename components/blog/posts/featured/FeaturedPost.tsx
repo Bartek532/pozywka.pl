@@ -1,4 +1,3 @@
-import { isString } from "lodash";
 import Link from "next/link";
 import { memo } from "react";
 
@@ -7,6 +6,7 @@ import { SocialsMenu } from "components/shared/socials/SocialsMenu";
 import ArrowIcon from "public/svg/arrow.svg";
 import Logo from "public/svg/logo.svg";
 import { SOCIALS } from "utils/consts";
+import { isString } from "utils/functions";
 
 import styles from "./FeaturedPost.module.scss";
 

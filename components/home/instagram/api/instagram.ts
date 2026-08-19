@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import "server-only";
 
 import { supabase } from "lib/supabase";
 

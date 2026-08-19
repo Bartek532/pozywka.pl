@@ -1,6 +1,4 @@
-"use server";
-
-import { omit } from "lodash";
+import "server-only";
 
 import { EmbedPostTile } from "components/blog/posts/embed/EmbedPostTile";
 import { env } from "env/server";
@@ -12,7 +10,7 @@ import {
   POST_LINK_REGEX,
   URL_REGEX,
 } from "utils/consts";
-import { buildQuery } from "utils/functions";
+import { buildQuery, isSafeWpSlug } from "utils/functions";
 import { toCategory, toPage, toPost, toPostTile, toTag } from "utils/mappers";
 import { isCategory, isTag, isWordpressPage, isWordpressPost } from "utils/validation/validator";
 
@@ -104,22 +102,30 @@ export async function fetchPosts({
   const fetchedCategories = (await fetchCategories()) || DEFAULT_CATEGORIES;
   const fetchedTags = (await fetchTags()) || DEFAULT_TAGS;
 
-  const formattedCategories = categories
+  const safeCategories = categories.filter(isSafeWpSlug);
+  const safeTags = tags.filter(isSafeWpSlug);
+  const safeSlug = slug && isSafeWpSlug(slug) ? slug : "";
+  const safeQuery = query.slice(0, 200);
+  const safePerPage = Math.min(Math.max(1, perPage), 50);
+  const safePage = Math.max(1, page);
+  const safeOffset = Math.max(0, offset);
+
+  const formattedCategories = safeCategories
     .map((category) => fetchedCategories.find(({ slug }) => category === slug)?.id)
     .join(",");
 
-  const formattedTags = tags
+  const formattedTags = safeTags
     .map((tag) => fetchedTags.find(({ slug }) => tag === slug)?.id)
     .join(",");
 
   const apiQuery = buildQuery([
-    { key: "page", value: page },
-    { key: "per_page", value: perPage },
-    { key: "slug", value: slug },
-    { key: "search", value: query },
-    { key: "categories", value: categories.length && formattedCategories },
-    { key: "tags", value: tags.length && formattedTags },
-    { key: "offset", value: offset },
+    { key: "page", value: safePage },
+    { key: "per_page", value: safePerPage },
+    { key: "slug", value: safeSlug },
+    { key: "search", value: safeQuery },
+    { key: "categories", value: safeCategories.length && formattedCategories },
+    { key: "tags", value: safeTags.length && formattedTags },
+    { key: "offset", value: safeOffset },
   ]);
 
   const response = await fetch(`${env.WP_API_URL}/wp-json/wp/v2/posts?${apiQuery}`, {
@@ -164,7 +170,15 @@ export const fetchPostTile = async (slug: string) => {
     tags,
   } = await fetchPosts({ slug });
 
-  return { post: post ? omit(post, ["content"]) : post, categories, tags };
+  if (!post) {
+    return { post, categories, tags };
+  }
+
+  const postTile = Object.fromEntries(
+    Object.entries(post).filter(([key]) => key !== "content"),
+  ) as PostTile;
+
+  return { post: postTile, categories, tags };
 };
 
 export const fetchPost = async (slug: string) => {
@@ -214,13 +228,20 @@ export const fetchPost = async (slug: string) => {
 };
 
 export const fetchPage = async (slug: string) => {
-  const response = await fetch(`${env.WP_API_URL}/wp-json/wp/v2/pages?slug=${slug}`, {
-    method: "GET",
-    headers,
-    next: {
-      revalidate: 60,
+  if (!isSafeWpSlug(slug)) {
+    return null;
+  }
+
+  const response = await fetch(
+    `${env.WP_API_URL}/wp-json/wp/v2/pages?${new URLSearchParams({ slug }).toString()}`,
+    {
+      method: "GET",
+      headers,
+      next: {
+        revalidate: 60,
+      },
     },
-  });
+  );
 
   const pages: unknown = await response.json();
 
