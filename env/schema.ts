@@ -5,13 +5,6 @@ export const serverSchema = z.object({
   MAILER_LITE_GROUP_ID: z.string(),
 
   WP_API_URL: z.string().url(),
-
-  // Optional. POST /api/revalidate does nothing unless this is a non-empty secret.
-  REVALIDATE_SECRET: z.preprocess((value) => {
-    if (typeof value !== "string") return value;
-    const trimmed = value.trim();
-    return trimmed === "" ? undefined : trimmed;
-  }, z.string().min(1).optional()),
 });
 
 export const clientSchema = z.object({

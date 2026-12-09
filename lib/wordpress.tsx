@@ -4,13 +4,6 @@ import { omit } from "lodash";
 
 import { EmbedPostTile } from "components/blog/posts/embed/EmbedPostTile";
 import { env } from "env/server";
-import {
-  REVALIDATE_PAGES_SECONDS,
-  REVALIDATE_POSTS_SECONDS,
-  REVALIDATE_STATIC_ROUTE_POSTS_SECONDS,
-  REVALIDATE_TAXONOMY_SECONDS,
-  WORDPRESS_CACHE_TAG,
-} from "lib/revalidate";
 import { Category, Post, PostTile, Tag } from "types";
 import {
   DEFAULT_CATEGORIES,
@@ -28,15 +21,6 @@ const headers = {
   "User-Agent":
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
 };
-
-const wordpressRequest = (revalidate: number) => ({
-  method: "GET" as const,
-  headers,
-  next: {
-    revalidate,
-    tags: [WORDPRESS_CACHE_TAG],
-  },
-});
 
 type GetPostsParams = {
   slug?: string;
@@ -63,10 +47,13 @@ type ApiGetPostsTilesResponse = {
 type ApiPostsResponse = ApiGetPostsResponse | ApiGetPostsTilesResponse;
 
 export const fetchTags = async () => {
-  const response = await fetch(
-    `${env.WP_API_URL}/wp-json/wp/v2/tags`,
-    wordpressRequest(REVALIDATE_TAXONOMY_SECONDS),
-  );
+  const response = await fetch(`${env.WP_API_URL}/wp-json/wp/v2/tags`, {
+    method: "GET",
+    headers,
+    next: {
+      revalidate: 60 * 60 * 24,
+    },
+  });
 
   const tags: unknown = await response.json();
 
@@ -78,10 +65,13 @@ export const fetchTags = async () => {
 };
 
 export const fetchCategories = async () => {
-  const response = await fetch(
-    `${env.WP_API_URL}/wp-json/wp/v2/categories`,
-    wordpressRequest(REVALIDATE_TAXONOMY_SECONDS),
-  );
+  const response = await fetch(`${env.WP_API_URL}/wp-json/wp/v2/categories`, {
+    method: "GET",
+    headers,
+    next: {
+      revalidate: 60 * 60 * 24,
+    },
+  });
 
   const categories: unknown = await response.json();
 
@@ -92,18 +82,25 @@ export const fetchCategories = async () => {
   return [];
 };
 
-const loadPosts = async (
-  {
-    categories = [],
-    tags = [],
-    query = "",
-    perPage = POSTS_PER_PAGE,
-    page = 1,
-    slug = "",
-    offset = 0,
-  }: GetPostsParams,
-  revalidate: number,
-): Promise<ApiPostsResponse> => {
+export async function fetchPosts({
+  slug,
+}: Pick<GetPostsParams, "slug">): Promise<ApiGetPostsResponse>;
+export async function fetchPosts({
+  categories,
+  tags,
+  query,
+  perPage,
+  page,
+}: Omit<GetPostsParams, "slug">): Promise<ApiGetPostsTilesResponse>;
+export async function fetchPosts({
+  categories = [],
+  tags = [],
+  query = "",
+  perPage = POSTS_PER_PAGE,
+  page = 1,
+  slug = "",
+  offset = 0,
+}: GetPostsParams): Promise<ApiPostsResponse> {
   const fetchedCategories = (await fetchCategories()) || DEFAULT_CATEGORIES;
   const fetchedTags = (await fetchTags()) || DEFAULT_TAGS;
 
@@ -125,10 +122,13 @@ const loadPosts = async (
     { key: "offset", value: offset },
   ]);
 
-  const response = await fetch(
-    `${env.WP_API_URL}/wp-json/wp/v2/posts?${apiQuery}`,
-    wordpressRequest(revalidate),
-  );
+  const response = await fetch(`${env.WP_API_URL}/wp-json/wp/v2/posts?${apiQuery}`, {
+    method: "GET",
+    headers,
+    next: {
+      revalidate: 60 * 60,
+    },
+  });
 
   const posts: unknown = await response.json();
 
@@ -155,27 +155,7 @@ const loadPosts = async (
     categories: fetchedCategories,
     tags: fetchedTags,
   };
-};
-
-export async function fetchPosts(
-  params: Pick<GetPostsParams, "slug">,
-): Promise<ApiGetPostsResponse>;
-export async function fetchPosts(
-  params: Omit<GetPostsParams, "slug">,
-): Promise<ApiGetPostsTilesResponse>;
-export async function fetchPosts(params: GetPostsParams): Promise<ApiPostsResponse> {
-  return loadPosts(params, REVALIDATE_POSTS_SECONDS);
 }
-
-/** Newest posts for about and collaboration, refreshed daily instead of hourly. */
-export const fetchStaticPagePostList = async (): Promise<ApiGetPostsTilesResponse> => {
-  const result = await loadPosts(
-    { perPage: POSTS_PER_PAGE },
-    REVALIDATE_STATIC_ROUTE_POSTS_SECONDS,
-  );
-
-  return result as ApiGetPostsTilesResponse;
-};
 
 export const fetchPostTile = async (slug: string) => {
   const {
@@ -234,10 +214,13 @@ export const fetchPost = async (slug: string) => {
 };
 
 export const fetchPage = async (slug: string) => {
-  const response = await fetch(
-    `${env.WP_API_URL}/wp-json/wp/v2/pages?slug=${slug}`,
-    wordpressRequest(REVALIDATE_PAGES_SECONDS),
-  );
+  const response = await fetch(`${env.WP_API_URL}/wp-json/wp/v2/pages?slug=${slug}`, {
+    method: "GET",
+    headers,
+    next: {
+      revalidate: 60 * 60 * 24 * 7,
+    },
+  });
 
   const pages: unknown = await response.json();
 

@@ -4,7 +4,7 @@ import { PostsSlider } from "components/blog/posts/slider/PostsSlider";
 import { Collaboration } from "components/collaboration/Collaboration";
 import { Newsletter } from "components/shared/newsletter/Newsletter";
 import { DEFAULT_METADATA, getMetadata } from "lib/metadata";
-import { fetchPage, fetchStaticPagePostList } from "lib/wordpress";
+import { fetchPage, fetchPosts } from "lib/wordpress";
 import { escapeHtml } from "utils/functions";
 
 export async function generateMetadata() {
@@ -22,7 +22,7 @@ export async function generateMetadata() {
 }
 
 const CollaborationPage = async () => {
-  const { posts, tags } = await fetchStaticPagePostList();
+  const { posts, tags } = await fetchPosts({ perPage: 10 });
 
   return (
     <>

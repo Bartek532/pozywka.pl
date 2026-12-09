@@ -1,6 +1,5 @@
 import dayjs from "dayjs";
 
-import { REVALIDATE_INSTAGRAM_SECONDS, REVALIDATE_INSTAGRAM_TOKEN_SECONDS } from "lib/revalidate";
 import { supabase } from "lib/supabase";
 
 import { InstagramPost } from "../utils/validation/types";
@@ -37,7 +36,7 @@ const getLongLivedToken = async () => {
     {
       method: "GET",
       next: {
-        revalidate: REVALIDATE_INSTAGRAM_TOKEN_SECONDS,
+        revalidate: 60 * 60,
       },
     },
   );
@@ -64,7 +63,7 @@ export const fetchMyLastInstagramPosts = async () => {
     {
       method: "GET",
       next: {
-        revalidate: REVALIDATE_INSTAGRAM_SECONDS,
+        revalidate: 60 * 60,
       },
     },
   );
@@ -82,7 +81,7 @@ export const fetchMyLastInstagramPosts = async () => {
         {
           method: "GET",
           next: {
-            revalidate: REVALIDATE_INSTAGRAM_SECONDS,
+            revalidate: 60 * 60,
           },
         },
       );
