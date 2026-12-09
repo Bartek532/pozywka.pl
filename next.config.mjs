@@ -31,9 +31,6 @@ const nextConfig = {
       },
     ],
   },
-  // The pages-router `i18n` config is not supported by the App Router. With it
-  // set, Next prefixes prerender cache keys with `/pl`, so `dynamicParams = false`
-  // 404s every category page. Preserve the old `/pl` prefix as a rewrite.
   async rewrites() {
     return [
       { source: "/pl", destination: "/" },
