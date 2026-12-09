@@ -51,7 +51,7 @@ export const fetchTags = async () => {
     method: "GET",
     headers,
     next: {
-      revalidate: 60,
+      revalidate: 60 * 60 * 24,
     },
   });
 
@@ -69,7 +69,7 @@ export const fetchCategories = async () => {
     method: "GET",
     headers,
     next: {
-      revalidate: 60,
+      revalidate: 60 * 60 * 24,
     },
   });
 
@@ -126,7 +126,7 @@ export async function fetchPosts({
     method: "GET",
     headers,
     next: {
-      revalidate: 60,
+      revalidate: 60 * 60,
     },
   });
 
@@ -218,7 +218,7 @@ export const fetchPage = async (slug: string) => {
     method: "GET",
     headers,
     next: {
-      revalidate: 60,
+      revalidate: 60 * 60 * 24 * 7,
     },
   });
 

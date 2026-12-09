@@ -36,7 +36,7 @@ const getLongLivedToken = async () => {
     {
       method: "GET",
       next: {
-        revalidate: 60,
+        revalidate: 60 * 60,
       },
     },
   );
@@ -63,7 +63,7 @@ export const fetchMyLastInstagramPosts = async () => {
     {
       method: "GET",
       next: {
-        revalidate: 60,
+        revalidate: 60 * 60,
       },
     },
   );
@@ -81,7 +81,7 @@ export const fetchMyLastInstagramPosts = async () => {
         {
           method: "GET",
           next: {
-            revalidate: 60,
+            revalidate: 60 * 60,
           },
         },
       );
