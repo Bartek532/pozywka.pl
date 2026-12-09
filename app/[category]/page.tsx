@@ -8,6 +8,13 @@ import { fetchCategories, fetchPosts } from "lib/wordpress";
 
 import { CategoryParams } from "./layout";
 
+// Unknown single-segment paths must 404 without rendering this page.
+// Keep this on the page, not [category]/layout.tsx: Next.js 14.2 applies
+// dynamicParams=false to the whole route that exports it, and the layout is
+// shared with /[category]/[slug]. Setting it there would also 404 posts that
+// were not prerendered, including ones published after the last deploy.
+export const dynamicParams = false;
+
 export async function generateMetadata({ params }: CategoryParams) {
   const categories = await fetchCategories();
   const category = categories.find(({ slug }) => slug === params.category);
