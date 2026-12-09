@@ -8,6 +8,8 @@ import { fetchCategories, fetchPosts } from "lib/wordpress";
 
 import { CategoryParams } from "./layout";
 
+export const dynamicParams = false;
+
 export async function generateMetadata({ params }: CategoryParams) {
   const categories = await fetchCategories();
   const category = categories.find(({ slug }) => slug === params.category);

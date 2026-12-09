@@ -31,9 +31,11 @@ const nextConfig = {
       },
     ],
   },
-  i18n: {
-    locales: ["pl"],
-    defaultLocale: "pl",
+  async rewrites() {
+    return [
+      { source: "/pl", destination: "/" },
+      { source: "/pl/:path*", destination: "/:path*" },
+    ];
   },
 };
 
