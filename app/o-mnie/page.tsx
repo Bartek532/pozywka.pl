@@ -4,7 +4,7 @@ import { About } from "components/about/About";
 import { PostsSlider } from "components/blog/posts/slider/PostsSlider";
 import { Newsletter } from "components/shared/newsletter/Newsletter";
 import { DEFAULT_METADATA, getMetadata } from "lib/metadata";
-import { fetchPage, fetchPosts } from "lib/wordpress";
+import { fetchPage, fetchStaticPagePostList } from "lib/wordpress";
 import { escapeHtml } from "utils/functions";
 
 export async function generateMetadata() {
@@ -20,7 +20,7 @@ export async function generateMetadata() {
 }
 
 const AboutPage = async () => {
-  const { posts, tags } = await fetchPosts({ perPage: 10 });
+  const { posts, tags } = await fetchStaticPagePostList();
 
   return (
     <>
