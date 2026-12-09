@@ -31,9 +31,15 @@ export async function generateMetadata({
     ({ slug }) => searchParams?.categories?.split(QUERY_SEPARATOR).includes(slug),
   );
 
-  return getMetadata({
-    title: getTitle(desiredCategories, desiredTags, searchParams?.q),
-  });
+  return {
+    ...getMetadata({
+      title: getTitle(desiredCategories, desiredTags, searchParams?.q),
+    }),
+    robots: {
+      index: false,
+      follow: true,
+    },
+  };
 }
 
 const SearchPage = async ({
