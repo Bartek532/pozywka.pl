@@ -5,6 +5,10 @@ export const serverSchema = z.object({
   MAILER_LITE_GROUP_ID: z.string(),
 
   WP_API_URL: z.string().url(),
+
+  IG_USER_ID: z.string(),
+  IG_TOKEN: z.string(),
+  IG_TARGET_USERNAME: z.string(),
 });
 
 export const clientSchema = z.object({
