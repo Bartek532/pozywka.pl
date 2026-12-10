@@ -30,3 +30,9 @@ export const tokensSchema = z.array(
     token: z.string(),
   }),
 );
+
+export const apiErrorResponseSchema = z.object({
+  error: z.object({
+    message: z.string(),
+  }),
+});

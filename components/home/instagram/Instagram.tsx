@@ -12,6 +12,7 @@ const getPosts = async () => {
 
     return { data, error: null };
   } catch (e) {
+    console.error("[instagram] Loading posts failed:", e);
     if (e instanceof Error) {
       return { data: null, error: e.message };
     }

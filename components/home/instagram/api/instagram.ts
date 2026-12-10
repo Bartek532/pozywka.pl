@@ -4,6 +4,7 @@ import { supabase } from "lib/supabase";
 
 import { InstagramPost } from "../utils/validation/types";
 import {
+  getApiErrorMessage,
   isInstagramPost,
   isLongLivedAccessTokenResponse,
   isTokens,
@@ -15,24 +16,9 @@ const access = {
   expires: "",
 };
 
-const getLongLivedToken = async () => {
-  if (dayjs().isBefore(dayjs(access.expires))) {
-    return access.token;
-  }
-
-  const { data: tokens } = await supabase
-    .from("tokens")
-    .select("token")
-    .eq("name", "instagram_access_token");
-
-  if (!isTokens(tokens) || !tokens[0]) {
-    throw new Error("No token found!");
-  }
-
-  const instagramToken = tokens[0].token;
-
+const refreshToken = async (token: string) => {
   const response = await fetch(
-    `https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${instagramToken}`,
+    `https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${token}`,
     {
       method: "GET",
       next: {
@@ -44,15 +30,56 @@ const getLongLivedToken = async () => {
   const data: unknown = await response.json();
 
   if (!isLongLivedAccessTokenResponse(data)) {
-    throw new Error("Invalid token response!");
+    throw new Error(`Invalid token response! ${getApiErrorMessage(data)}`);
   }
 
-  await supabase
+  return data.access_token;
+};
+
+const saveToken = async (token: string) => {
+  const { data, error } = await supabase
     .from("tokens")
-    .update({ token: data.access_token })
+    .update({ token })
+    .eq("name", "instagram_access_token")
+    .select("token");
+
+  if (error || !data?.length) {
+    throw new Error(error?.message ?? "No rows updated, check the table's row-level security.");
+  }
+};
+
+const getLongLivedToken = async () => {
+  if (dayjs().isBefore(dayjs(access.expires))) {
+    return access.token;
+  }
+
+  const { data: tokens, error } = await supabase
+    .from("tokens")
+    .select("token")
     .eq("name", "instagram_access_token");
 
-  return data.access_token;
+  if (!isTokens(tokens) || !tokens[0]) {
+    throw new Error(`No token found! ${error?.message ?? ""}`);
+  }
+
+  const storedToken = tokens[0].token;
+  let token = storedToken;
+
+  try {
+    token = await refreshToken(storedToken);
+  } catch (e) {
+    console.error("[instagram] Token refresh failed, using the stored token:", e);
+  }
+
+  if (token !== storedToken) {
+    try {
+      await saveToken(token);
+    } catch (e) {
+      console.error("[instagram] Saving the refreshed token failed:", e);
+    }
+  }
+
+  return token;
 };
 
 export const fetchMyLastInstagramPosts = async () => {
@@ -71,7 +98,7 @@ export const fetchMyLastInstagramPosts = async () => {
   const data: unknown = await response.json();
 
   if (!isUserMedia(data)) {
-    throw new Error("Invalid user media response!");
+    throw new Error(`Invalid user media response! ${getApiErrorMessage(data)}`);
   }
 
   const posts = await Promise.all(
@@ -89,6 +116,7 @@ export const fetchMyLastInstagramPosts = async () => {
       const post: unknown = await response.json();
 
       if (!isInstagramPost(post)) {
+        console.error(`[instagram] Skipping post ${id}: ${getApiErrorMessage(post)}`);
         return null;
       }
 

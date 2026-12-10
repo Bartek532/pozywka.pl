@@ -1,4 +1,5 @@
 import {
+  apiErrorResponseSchema,
   instagramPostSchema,
   longLivedAccessTokenResponseSchema,
   tokensSchema,
@@ -19,3 +20,9 @@ export const isUserMedia = (maybeUserMedia: unknown): maybeUserMedia is UserMedi
 
 export const isInstagramPost = (maybeInstagramPost: unknown): maybeInstagramPost is InstagramPost =>
   instagramPostSchema.safeParse(maybeInstagramPost).success;
+
+export const getApiErrorMessage = (response: unknown) => {
+  const parsed = apiErrorResponseSchema.safeParse(response);
+
+  return parsed.success ? parsed.data.error.message : "Unexpected response shape.";
+};
