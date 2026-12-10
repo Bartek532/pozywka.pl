@@ -11,8 +11,6 @@ import "../styles/globals.scss";
 export const metadata = DEFAULT_METADATA;
 export const viewport = DEFAULT_VIEWPORT;
 
-// next/font names the font family after these constants. Keep the suffix: some stylesheets say
-// `font-family: Inconsolata`, which must not match the self-hosted font.
 const inconsolataFont = localFont({
   src: [
     {

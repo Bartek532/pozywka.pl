@@ -13,7 +13,6 @@ interface PostParams {
   }>;
 }
 
-// Unlike page props, the parent params passed to generateStaticParams are not a Promise.
 export async function generateStaticParams({ params }: { params: { category: string } }) {
   const { posts } = await fetchPosts({ categories: [params.category] });
 
