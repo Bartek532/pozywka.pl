@@ -7,7 +7,7 @@ import { Category, Tag } from "types";
 import { QUERY_SEPARATOR } from "utils/consts";
 
 type SearchPageProps = {
-  searchParams: Promise<{ [key: string]: string | undefined }>;
+  searchParams?: Promise<{ [key: string]: string | undefined }>;
 };
 
 const getTitle = (categories: Category[], tags: Tag[], query?: string) =>
@@ -25,16 +25,16 @@ export async function generateMetadata(props: SearchPageProps) {
   const tags = await fetchTags();
 
   const desiredTags = tags.filter(
-    ({ slug }) => searchParams.tags?.split(QUERY_SEPARATOR).includes(slug),
+    ({ slug }) => searchParams?.tags?.split(QUERY_SEPARATOR).includes(slug),
   );
 
   const desiredCategories = categories.filter(
-    ({ slug }) => searchParams.categories?.split(QUERY_SEPARATOR).includes(slug),
+    ({ slug }) => searchParams?.categories?.split(QUERY_SEPARATOR).includes(slug),
   );
 
   return {
     ...getMetadata({
-      title: getTitle(desiredCategories, desiredTags, searchParams.q),
+      title: getTitle(desiredCategories, desiredTags, searchParams?.q),
     }),
     robots: {
       index: false,
@@ -46,24 +46,24 @@ export async function generateMetadata(props: SearchPageProps) {
 const SearchPage = async (props: SearchPageProps) => {
   const searchParams = await props.searchParams;
   const { posts, tags, categories } = await fetchPosts({
-    ...(searchParams.categories
-      ? { categories: searchParams.categories.split(QUERY_SEPARATOR) }
+    ...(searchParams?.categories
+      ? { categories: searchParams?.categories.split(QUERY_SEPARATOR) }
       : {}),
-    ...(searchParams.tags ? { tags: searchParams.tags.split(QUERY_SEPARATOR) } : {}),
-    ...(searchParams.q ? { query: searchParams.q } : {}),
+    ...(searchParams?.tags ? { tags: searchParams?.tags.split(QUERY_SEPARATOR) } : {}),
+    ...(searchParams?.q ? { query: searchParams?.q } : {}),
     perPage: 11,
   });
 
   const desiredTags = tags.filter(
-    ({ slug }) => searchParams.tags?.split(QUERY_SEPARATOR).includes(slug),
+    ({ slug }) => searchParams?.tags?.split(QUERY_SEPARATOR).includes(slug),
   );
 
   const desiredCategories = categories.filter(
-    ({ slug }) => searchParams.categories?.split(QUERY_SEPARATOR).includes(slug),
+    ({ slug }) => searchParams?.categories?.split(QUERY_SEPARATOR).includes(slug),
   );
 
   const { posts: newestPosts } = await fetchPosts({ perPage: 10 });
-  const title = getTitle(desiredCategories, desiredTags, searchParams.q);
+  const title = getTitle(desiredCategories, desiredTags, searchParams?.q);
 
   return (
     <>
@@ -72,7 +72,7 @@ const SearchPage = async (props: SearchPageProps) => {
         posts={posts}
         tags={desiredTags}
         categories={desiredCategories}
-        {...(searchParams.q ? { query: searchParams.q } : {})}
+        {...(searchParams?.q ? { query: searchParams?.q } : {})}
       />
       <PostsSlider title="Najnowsze" posts={newestPosts} tags={tags} />
     </>
