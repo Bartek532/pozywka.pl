@@ -9,8 +9,6 @@ import YtIcon from "public/svg/yt.svg";
 
 import styles from "./SocialsMenu.module.scss";
 
-// Rendered on the client side of the boundary so the icons' SVG markup is not
-// serialized into the RSC payload of every page (see components/common/icons).
 const renderIcon = (slug: string) => {
   switch (slug) {
     case "fb":

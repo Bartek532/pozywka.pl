@@ -1,14 +1,5 @@
 "use client";
 
-/**
- * SVG icons rendered from server components.
- *
- * An SVG imported straight into a server component is serialized into the RSC
- * payload, so its markup ends up twice in every page (HTML + RSC payload) and
- * in every prerendered `.rsc` file. Rendering it behind this client boundary
- * keeps the HTML identical while the payload only carries a reference to this
- * module, which is served as a static, cacheable JS chunk.
- */
 import ArrowSvg from "public/svg/arrow.svg";
 import AvocadoSvg from "public/svg/avocado.svg";
 import CakesSvg from "public/svg/cakes.svg";
