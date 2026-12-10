@@ -6,6 +6,10 @@ import { fetchCategories, fetchPosts, fetchTags } from "lib/wordpress";
 import { Category, Tag } from "types";
 import { QUERY_SEPARATOR } from "utils/consts";
 
+type SearchPageProps = {
+  searchParams?: Promise<{ [key: string]: string | undefined }>;
+};
+
 const getTitle = (categories: Category[], tags: Tag[], query?: string) =>
   query
     ? `"${query}"`
@@ -15,11 +19,8 @@ const getTitle = (categories: Category[], tags: Tag[], query?: string) =>
     ? categories.map((category) => category.name).join(", ")
     : "Wszystkie artykuły";
 
-export async function generateMetadata({
-  searchParams,
-}: {
-  searchParams?: { [key: string]: string | undefined };
-}) {
+export async function generateMetadata(props: SearchPageProps) {
+  const searchParams = await props.searchParams;
   const categories = await fetchCategories();
   const tags = await fetchTags();
 
@@ -42,17 +43,14 @@ export async function generateMetadata({
   };
 }
 
-const SearchPage = async ({
-  searchParams,
-}: {
-  searchParams?: { [key: string]: string | undefined };
-}) => {
+const SearchPage = async (props: SearchPageProps) => {
+  const searchParams = await props.searchParams;
   const { posts, tags, categories } = await fetchPosts({
     ...(searchParams?.categories
       ? { categories: searchParams?.categories.split(QUERY_SEPARATOR) }
       : {}),
     ...(searchParams?.tags ? { tags: searchParams?.tags.split(QUERY_SEPARATOR) } : {}),
-    ...(searchParams?.q ? { query: searchParams.q } : {}),
+    ...(searchParams?.q ? { query: searchParams?.q } : {}),
     perPage: 11,
   });
 

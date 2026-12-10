@@ -11,7 +11,7 @@ import "../styles/globals.scss";
 export const metadata = DEFAULT_METADATA;
 export const viewport = DEFAULT_VIEWPORT;
 
-const inconsolata = localFont({
+const inconsolataFont = localFont({
   src: [
     {
       path: "../public/fonts/Inconsolata-Regular.ttf",
@@ -30,7 +30,7 @@ const inconsolata = localFont({
   variable: "--font-inconsolata",
 });
 
-const jost = localFont({
+const jostFont = localFont({
   src: [
     {
       path: "../public/fonts/Jost-Regular.ttf",
@@ -55,7 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="pl-PL"
       dir="ltr"
       itemType="http://schema.org/WebPage"
-      className={clsx(inconsolata.variable, jost.variable)}
+      className={clsx(inconsolataFont.variable, jostFont.variable)}
     >
       <body>
         <NextTopLoader color="#ec5946" height={4} showSpinner={false} />

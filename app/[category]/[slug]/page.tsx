@@ -7,22 +7,21 @@ import { DEFAULT_METADATA, getMetadata } from "lib/metadata";
 import { fetchPost, fetchPosts } from "lib/wordpress";
 import { escapeHtml } from "utils/functions";
 
-import { CategoryParams } from "../layout";
-
 interface PostParams {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
-export async function generateStaticParams({ params }: CategoryParams) {
+export async function generateStaticParams({ params }: { params: { category: string } }) {
   const { posts } = await fetchPosts({ categories: [params.category] });
 
   return posts.map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PostParams) {
-  const { post } = await fetchPost(params.slug);
+  const { slug } = await params;
+  const { post } = await fetchPost(slug);
 
   if (!post) return DEFAULT_METADATA;
 
@@ -34,15 +33,16 @@ export async function generateMetadata({ params }: PostParams) {
 }
 
 const PostPage = async ({ params }: PostParams) => {
-  const { post } = await fetchPost(params.slug);
+  const { slug: postSlug } = await params;
+  const { post } = await fetchPost(postSlug);
 
   if (!post) return notFound();
 
   const { posts, tags } = await fetchPosts({ perPage: 11 });
 
-  const isInNewestPosts = posts.some(({ slug }) => slug === params.slug);
+  const isInNewestPosts = posts.some(({ slug }) => slug === postSlug);
   const newestPosts = isInNewestPosts
-    ? posts.filter(({ slug }) => slug !== params.slug)
+    ? posts.filter(({ slug }) => slug !== postSlug)
     : posts.slice(0, 10);
 
   return (
