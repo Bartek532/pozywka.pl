@@ -1,104 +1,59 @@
-import dayjs from "dayjs";
+import { z } from "zod";
 
-import { supabase } from "lib/supabase";
+const GRAPH_API_URL = "https://graph.facebook.com/v27.0";
 
-import { InstagramPost } from "../utils/validation/types";
-import {
-  isInstagramPost,
-  isLongLivedAccessTokenResponse,
-  isTokens,
-  isUserMedia,
-} from "../utils/validation/validator";
-
-const access = {
-  token: "",
-  expires: "",
-};
-
-const getLongLivedToken = async () => {
-  if (dayjs().isBefore(dayjs(access.expires))) {
-    return access.token;
-  }
-
-  const { data: tokens } = await supabase
-    .from("tokens")
-    .select("token")
-    .eq("name", "instagram_access_token");
-
-  if (!isTokens(tokens) || !tokens[0]) {
-    throw new Error("No token found!");
-  }
-
-  const instagramToken = tokens[0].token;
-
-  const response = await fetch(
-    `https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${instagramToken}`,
-    {
-      method: "GET",
-      next: {
-        revalidate: 60 * 60,
-      },
-    },
-  );
-
-  const data: unknown = await response.json();
-
-  if (!isLongLivedAccessTokenResponse(data)) {
-    throw new Error("Invalid token response!");
-  }
-
-  await supabase
-    .from("tokens")
-    .update({ token: data.access_token })
-    .eq("name", "instagram_access_token");
-
-  return data.access_token;
-};
-
-export const fetchMyLastInstagramPosts = async () => {
-  const token = await getLongLivedToken();
-
-  const response = await fetch(
-    `https://graph.instagram.com/me?fields=id,media&access_token=${token}`,
-    {
-      method: "GET",
-      next: {
-        revalidate: 60 * 60,
-      },
-    },
-  );
-
-  const data: unknown = await response.json();
-
-  if (!isUserMedia(data)) {
-    throw new Error("Invalid user media response!");
-  }
-
-  const posts = await Promise.all(
-    data.media.data.map(async ({ id }) => {
-      const response = await fetch(
-        `https://graph.instagram.com/${id}?fields=id,media_url,media_type,username,caption,permalink&access_token=${token}`,
-        {
-          method: "GET",
-          next: {
-            revalidate: 60 * 60,
-          },
-        },
-      );
-
-      const post: unknown = await response.json();
-
-      if (!isInstagramPost(post)) {
-        return null;
-      }
-
-      if (post.media_type === "IMAGE" || post.media_type === "CAROUSEL_ALBUM") {
-        return post;
-      }
-
-      return null;
+const responseSchema = z.object({
+  business_discovery: z.object({
+    media: z.object({
+      data: z.array(
+        z.object({
+          media_type: z.string(),
+          media_url: z.string().optional(),
+          permalink: z.string(),
+          caption: z.string().optional(),
+        }),
+      ),
     }),
-  );
+  }),
+});
 
-  return posts.filter((p): p is InstagramPost => !!p).slice(0, 5);
+const errorSchema = z.object({
+  error: z.object({ message: z.string() }),
+});
+
+/**
+ * Fetches the latest image posts of a public Instagram Business/Creator account
+ * using the Business Discovery API and a non-expiring System User token.
+ */
+export const fetchLatestInstagramPosts = async () => {
+  const { IG_USER_ID, IG_TOKEN, IG_TARGET_USERNAME } = process.env;
+
+  if (!IG_USER_ID || !IG_TOKEN || !IG_TARGET_USERNAME) {
+    throw new Error("Missing IG_USER_ID, IG_TOKEN or IG_TARGET_USERNAME env variable.");
+  }
+
+  const url = new URL(`${GRAPH_API_URL}/${IG_USER_ID}`);
+  url.searchParams.set(
+    "fields",
+    `business_discovery.username(${IG_TARGET_USERNAME}){media.limit(12){media_type,media_url,permalink,caption}}`,
+  );
+  url.searchParams.set("access_token", IG_TOKEN);
+
+  const response = await fetch(url, { next: { revalidate: 60 * 60 } });
+  const data: unknown = await response.json();
+
+  const parsed = responseSchema.safeParse(data);
+
+  if (!parsed.success) {
+    const message = errorSchema.safeParse(data).data?.error.message ?? "Unexpected response shape.";
+    throw new Error(`Instagram API error: ${message}`);
+  }
+
+  return parsed.data.business_discovery.media.data
+    .flatMap(({ media_type, media_url, permalink, caption }) =>
+      (media_type === "IMAGE" || media_type === "CAROUSEL_ALBUM") && media_url
+        ? [{ media_url, permalink, caption }]
+        : [],
+    )
+    .slice(0, 5);
 };

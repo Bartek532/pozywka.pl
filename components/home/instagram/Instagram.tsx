@@ -3,12 +3,12 @@ import { Suspense } from "react";
 import { Image } from "components/common/image/Image";
 import { Loader } from "components/common/loader/Loader";
 
-import { fetchMyLastInstagramPosts } from "./api/instagram";
+import { fetchLatestInstagramPosts } from "./api/instagram";
 import styles from "./Instagram.module.scss";
 
 const getPosts = async () => {
   try {
-    const data = await fetchMyLastInstagramPosts();
+    const data = await fetchLatestInstagramPosts();
 
     return { data, error: null };
   } catch (e) {
