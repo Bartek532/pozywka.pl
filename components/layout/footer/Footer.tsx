@@ -1,9 +1,9 @@
 import clsx from "clsx";
 import Link from "next/link";
 
+import { LogoSmallIcon } from "components/common/icons/Icons";
 import { NewsletterForm } from "components/shared/newsletter/form/NewsletterForm";
 import { SocialsMenu } from "components/shared/socials/SocialsMenu";
-import LogoSmall from "public/svg/logo-small.svg";
 import { SOCIALS } from "utils/consts";
 
 import styles from "./Footer.module.scss";
@@ -31,7 +31,7 @@ export const Footer = () => (
       <div className={clsx(styles.column, styles.first)}>
         <Link href="/">
           <span className="sr-only">strona główna</span>
-          <LogoSmall className={styles.logo} />
+          <LogoSmallIcon className={styles.logo} />
         </Link>
         <FooterNav />
         <p className={styles.copyright}>

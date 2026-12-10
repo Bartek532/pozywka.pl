@@ -13,7 +13,7 @@ import {
   URL_REGEX,
 } from "utils/consts";
 import { buildQuery } from "utils/functions";
-import { toCategory, toPage, toPost, toPostTile, toTag } from "utils/mappers";
+import { toCategory, toPage, toPost, toPostTile, toPostTileAcf, toTag } from "utils/mappers";
 import { isCategory, isTag, isWordpressPage, isWordpressPost } from "utils/validation/validator";
 
 const headers = {
@@ -164,7 +164,11 @@ export const fetchPostTile = async (slug: string) => {
     tags,
   } = await fetchPosts({ slug });
 
-  return { post: post ? omit(post, ["content"]) : post, categories, tags };
+  return {
+    post: post ? { ...omit(post, ["content"]), acf: toPostTileAcf(post.acf) } : post,
+    categories,
+    tags,
+  };
 };
 
 export const fetchPost = async (slug: string) => {

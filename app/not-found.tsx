@@ -1,7 +1,7 @@
 import Link from "next/link";
 
+import { NotFoundIcon } from "components/common/icons/Icons";
 import { DEFAULT_METADATA } from "lib/metadata";
-import NotFoundIcon from "public/svg/not-found.svg";
 
 export const metadata = DEFAULT_METADATA;
 

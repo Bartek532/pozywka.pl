@@ -1,6 +1,5 @@
 import { Badge } from "components/common/badge/Badge";
-import CakesIcon from "public/svg/cakes.svg";
-import SmallCakesIcon from "public/svg/cakesSmall.svg";
+import { CakesIcon, CakesSmallIcon } from "components/common/icons/Icons";
 
 import { NewsletterForm } from "./form/NewsletterForm";
 import styles from "./Newsletter.module.scss";
@@ -19,7 +18,7 @@ export const Newsletter = () => (
       </div>
     </div>
     <CakesIcon className={styles.cakes} />
-    <SmallCakesIcon className={styles.smallCakes} />
+    <CakesSmallIcon className={styles.smallCakes} />
   </section>
 );
 

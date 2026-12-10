@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { memo } from "react";
 
-import AvocadoIcon from "public/svg/avocado.svg";
+import { AvocadoIcon } from "components/common/icons/Icons";
 
 import styles from "./Explore.module.scss";
 

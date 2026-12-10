@@ -2,8 +2,8 @@ import { isString } from "lodash";
 import Link from "next/link";
 import { memo } from "react";
 
+import { ArrowIcon } from "components/common/icons/Icons";
 import { Image } from "components/common/image/Image";
-import ArrowIcon from "public/svg/arrow.svg";
 import { truncateTextByWordsCount } from "utils/functions";
 
 import styles from "./PostTile.module.scss";

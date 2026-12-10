@@ -1,7 +1,28 @@
-import dynamic from "next/dynamic";
+"use client";
+
 import { memo } from "react";
 
+import FbIcon from "public/svg/fb.svg";
+import IgIcon from "public/svg/ig.svg";
+import SpotifyIcon from "public/svg/spotify.svg";
+import YtIcon from "public/svg/yt.svg";
+
 import styles from "./SocialsMenu.module.scss";
+
+const renderIcon = (slug: string) => {
+  switch (slug) {
+    case "fb":
+      return <FbIcon />;
+    case "ig":
+      return <IgIcon />;
+    case "spotify":
+      return <SpotifyIcon />;
+    case "yt":
+      return <YtIcon />;
+    default:
+      return null;
+  }
+};
 
 type SocialsMenuProps = {
   readonly socials: { slug: string; link: string }[];
@@ -9,18 +30,14 @@ type SocialsMenuProps = {
 
 export const SocialsMenu = memo<SocialsMenuProps>(({ socials }) => (
   <ul className={styles.socials}>
-    {socials.map((social) => {
-      const Icon = dynamic(() => import(`public/svg/${social.slug}.svg`));
-
-      return (
-        <li className={styles.social} key={social.slug}>
-          <a href={social.link} rel="noopener noreferrer" target="_blank">
-            <span className="sr-only">{social.slug}</span>
-            <Icon />
-          </a>
-        </li>
-      );
-    })}
+    {socials.map((social) => (
+      <li className={styles.social} key={social.slug}>
+        <a href={social.link} rel="noopener noreferrer" target="_blank">
+          <span className="sr-only">{social.slug}</span>
+          {renderIcon(social.slug)}
+        </a>
+      </li>
+    ))}
   </ul>
 ));
 

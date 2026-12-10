@@ -18,6 +18,9 @@ export const toPost = <T extends WordpressPost>({
   acf,
 });
 
+export const toPostTileAcf = (acf: Record<string, unknown>) =>
+  "image" in acf ? { image: acf.image } : {};
+
 export const toPostTile = <T extends WordpressPost>({
   id,
   title,
@@ -31,7 +34,7 @@ export const toPostTile = <T extends WordpressPost>({
   date,
   slug,
   excerpt: excerpt.rendered,
-  acf,
+  acf: toPostTileAcf(acf),
 });
 
 export const toTag = <T extends Tag>({ id, slug, name }: T): Tag => ({
