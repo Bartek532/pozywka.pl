@@ -18,6 +18,11 @@ export const toPost = <T extends WordpressPost>({
   acf,
 });
 
+// Tiles only read `acf.image`. Keeping the rest of the ACF fields out of tiles
+// keeps them out of the RSC payload of every page that renders a tile list.
+export const toPostTileAcf = (acf: Record<string, unknown>) =>
+  "image" in acf ? { image: acf.image } : {};
+
 export const toPostTile = <T extends WordpressPost>({
   id,
   title,
@@ -31,7 +36,7 @@ export const toPostTile = <T extends WordpressPost>({
   date,
   slug,
   excerpt: excerpt.rendered,
-  acf,
+  acf: toPostTileAcf(acf),
 });
 
 export const toTag = <T extends Tag>({ id, slug, name }: T): Tag => ({

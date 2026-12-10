@@ -2,10 +2,9 @@ import { isString } from "lodash";
 import Link from "next/link";
 import { memo } from "react";
 
+import { ArrowIcon, LogoIcon } from "components/common/icons/Icons";
 import { Image } from "components/common/image/Image";
 import { SocialsMenu } from "components/shared/socials/SocialsMenu";
-import ArrowIcon from "public/svg/arrow.svg";
-import Logo from "public/svg/logo.svg";
 import { SOCIALS } from "utils/consts";
 
 import styles from "./FeaturedPost.module.scss";
@@ -53,7 +52,7 @@ export const FeaturedPost = memo<FeaturedPostProps>(({ title, post, isPostView =
     </div>
     <div className={styles.content}>
       <div className={styles.header}>
-        {title ? title === "logo" ? <Logo className={styles.logo} /> : <h1>{title}</h1> : null}
+        {title ? title === "logo" ? <LogoIcon className={styles.logo} /> : <h1>{title}</h1> : null}
         <div className={styles.socials}>
           <SocialsMenu socials={SOCIALS} />
         </div>
