@@ -46,11 +46,7 @@ export const Header = () => {
             },
           )}
         >
-          <button
-            className={styles.egg}
-            name="easter is coming"
-            onClick={() => setCounter((p) => p + 1)}
-          ></button>
+          <div className={styles.egg} aria-hidden="true" onClick={() => setCounter((p) => p + 1)} />
 
           {width && (width < 992 || pathname !== "/") && (width > 1220 || width < 992) ? (
             <Link href="/">

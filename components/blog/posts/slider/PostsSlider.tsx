@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { memo } from "react";
+import { memo, useEffect, useRef } from "react";
 import Carousel from "react-multi-carousel";
 import "react-multi-carousel/lib/styles.css";
 
@@ -42,6 +42,30 @@ const responsive = {
 
 export const PostsSlider = memo<PostsSliderProps>(({ title, posts, tags }) => {
   const tag = tags.find(({ name }) => name === title);
+  const carouselRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const carousel = carouselRef.current;
+    if (!carousel) {
+      return;
+    }
+
+    const syncFocusability = () => {
+      carousel.querySelectorAll<HTMLAnchorElement>("li a").forEach((link) => {
+        link.tabIndex = link.closest('li[aria-hidden="true"]') ? -1 : 0;
+      });
+    };
+
+    syncFocusability();
+    const observer = new MutationObserver(syncFocusability);
+    observer.observe(carousel, {
+      subtree: true,
+      childList: true,
+      attributeFilter: ["aria-hidden"],
+    });
+
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <section className={styles.section}>
@@ -52,7 +76,7 @@ export const PostsSlider = memo<PostsSliderProps>(({ title, posts, tags }) => {
           <span className={styles.plain}>{title}</span>
         )}
       </h2>
-      <div className={styles.carousel}>
+      <div className={styles.carousel} ref={carouselRef}>
         <Carousel
           swipeable
           draggable
