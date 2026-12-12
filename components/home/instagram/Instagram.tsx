@@ -2,21 +2,41 @@ import { Suspense } from "react";
 
 import { Image } from "components/common/image/Image";
 import { Loader } from "components/common/loader/Loader";
+import { env } from "env/server";
 
-import { fetchMyLastInstagramPosts } from "./api/instagram";
 import styles from "./Instagram.module.scss";
 
-const getPosts = async () => {
-  try {
-    const data = await fetchMyLastInstagramPosts();
+type Post = {
+  media_type: string;
+  media_url?: string;
+  permalink: string;
+  caption?: string;
+};
 
-    return { data, error: null };
-  } catch (e) {
-    if (e instanceof Error) {
-      return { data: null, error: e.message };
-    }
-    return { data: null, error: "Unexpected error occurred!" };
+type Response = {
+  data?: Post[];
+  error?: { message: string };
+};
+
+const getPosts = async () => {
+  const url = new URL(`https://graph.facebook.com/v27.0/${env.IG_USER_ID}/media`);
+  url.searchParams.set("fields", "media_type,media_url,permalink,caption");
+  url.searchParams.set("limit", "12");
+  url.searchParams.set("access_token", env.IG_TOKEN);
+
+  const response = await fetch(url, { next: { revalidate: 60 * 60 } });
+  const data = (await response.json()) as Response;
+
+  if (!data.data) {
+    throw new Error(data.error?.message ?? "Unexpected response.");
   }
+
+  return data.data
+    .filter(
+      (post): post is Post & { media_url: string } =>
+        (post.media_type === "IMAGE" || post.media_type === "CAROUSEL_ALBUM") && !!post.media_url,
+    )
+    .slice(0, 5);
 };
 
 const Wrapper = ({ children }: { children: React.ReactNode }) => (
@@ -26,24 +46,18 @@ const Wrapper = ({ children }: { children: React.ReactNode }) => (
   </section>
 );
 
-const LoadingFallback = () => (
-  <Wrapper>
-    <div className={styles.loading}>
-      <Loader />
-    </div>
-  </Wrapper>
-);
-
 const InstagramPosts = async () => {
-  const { data, error } = await getPosts();
+  const posts = await getPosts().catch((e: unknown) => {
+    console.error("[instagram] Loading posts failed:", e);
+    return null;
+  });
 
-  if (error) return null;
-  if (!data) return <LoadingFallback />;
+  if (!posts) return null;
 
   return (
     <Wrapper>
       <div className={styles.images}>
-        {data.map(({ permalink, media_url, caption }) => (
+        {posts.map(({ permalink, media_url, caption }) => (
           <a
             href={permalink}
             target="_blank"
@@ -63,7 +77,15 @@ const InstagramPosts = async () => {
 };
 
 export const Instagram = () => (
-  <Suspense fallback={<LoadingFallback />}>
+  <Suspense
+    fallback={
+      <Wrapper>
+        <div className={styles.loading}>
+          <Loader />
+        </div>
+      </Wrapper>
+    }
+  >
     <InstagramPosts />
   </Suspense>
 );
