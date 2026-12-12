@@ -8,7 +8,6 @@ export const serverSchema = z.object({
 
   IG_USER_ID: z.string(),
   IG_TOKEN: z.string(),
-  IG_TARGET_USERNAME: z.string(),
 });
 
 export const clientSchema = z.object({

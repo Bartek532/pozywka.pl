@@ -14,26 +14,24 @@ type Post = {
 };
 
 type Response = {
-  business_discovery?: { media: { data: Post[] } };
+  data?: Post[];
   error?: { message: string };
 };
 
 const getPosts = async () => {
-  const url = new URL(`https://graph.facebook.com/v27.0/${env.IG_USER_ID}`);
-  url.searchParams.set(
-    "fields",
-    `business_discovery.username(${env.IG_TARGET_USERNAME}){media.limit(12){media_type,media_url,permalink,caption}}`,
-  );
+  const url = new URL(`https://graph.facebook.com/v27.0/${env.IG_USER_ID}/media`);
+  url.searchParams.set("fields", "media_type,media_url,permalink,caption");
+  url.searchParams.set("limit", "12");
   url.searchParams.set("access_token", env.IG_TOKEN);
 
   const response = await fetch(url, { next: { revalidate: 60 * 60 } });
   const data = (await response.json()) as Response;
 
-  if (!data.business_discovery) {
+  if (!data.data) {
     throw new Error(data.error?.message ?? "Unexpected response.");
   }
 
-  return data.business_discovery.media.data
+  return data.data
     .filter(
       (post): post is Post & { media_url: string } =>
         (post.media_type === "IMAGE" || post.media_type === "CAROUSEL_ALBUM") && !!post.media_url,
